@@ -1,15 +1,17 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render
 from .forms import WordForm
+from .models import Words
 
 # Create your views here.
 def home_view(request):
-    return render(request, 'mainApp/index.html')
-
-def submit_view(request):
+    message = ""
     if request.method == "POST":
-        word = WordForm(request.POST)
-        if word.is_valid():
-            word.save()
+        word = request.POST.get("word")
+        if Words.objects.filter(word=word).exists():
+            message = "The word already exists! Try harder."
+        else:
+            Words.objects.create(word=word)
+            message = "A new word has been added!"
     else:
         word = WordForm()
-    return redirect('home')
+    return render(request, 'mainApp/index.html', {"message":message})
