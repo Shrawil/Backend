@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Register</title>
+    </head>
+    <body>
+        <h1>Register</h1>
+        <form>
+            {% csrf_token %}
+            <input placeholder="Username" name="username">
+            <input placeholder="Age" name="age">
+            <input placeholder="Password" name="password">
+            <input placeholder="Repeat password" name="repeat_password">
+            <button type="submit">Register</button>
+        </form>
+    </body>
+</html>
