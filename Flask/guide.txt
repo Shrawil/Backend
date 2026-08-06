@@ -1,0 +1,7 @@
+Install Python (If not)
+
+pip install virtualenv - installs a virtual environment
+virtualenv env 
+.\env\Scripts\activate.ps1 
+pip install flask
+create an .py file (Name can be anything)
