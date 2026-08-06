@@ -1,7 +1,18 @@
 Install Python (If not)
 
+Getting Started - 
 pip install virtualenv - installs a virtual environment
 virtualenv env 
 .\env\Scripts\activate.ps1 
 pip install flask
 create an .py file (Name can be anything)
+
+Setting up Database - 
+1. Create <form></form> in html file and assign each input feild method as POST and a name that'll be used to fetch data.
+2. Import SQLAlchemy from flask_sqlalchemy in your main file.
+3. Create an URI - app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///databaseName.db
+4. Create the Database for your app - db = SQLAlchemy(app)
+5. Create model - class User(db.Model):
+                -   id = db.Column(db.Integer, primary_key=True)
+                -   name = db.Column(db.String(50), nullable=False)
+                -   age = db.Column(db.Integer)

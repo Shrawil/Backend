@@ -16,29 +16,23 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('help') }}">Help</a>
                 </li>
-                {% if loggedIn %}
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('about') }}">About</a>
-                </li>
-                {% else %}
                 <li class="nav-item">
                     <a class="nav-link active" href="{{ url_for('login') }}">Login</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('register') }}">Register</a>
                 </li>
-                {% endif %}
             </ul>
         </div>
         <div class="container" style="margin:10px; padding:10px;">
             <form method="POST" style="text-align:left;">
                 <div class="mb-3">
-                    <label for="exampleInputEmail1" class="form-label">Email address</label>
-                    <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" name="username">
+                    <label for="username" class="form-label">User</label>
+                    <input type="text" class="form-control" id="username" name="username">
                 </div>
                 <div class="mb-3">
                     <label for="exampleInputPassword1" class="form-label">Password</label>
-                    <input type="password" class="form-control" id="exampleInputPassword1" name="password">
+                    <input type="password" class="form-control" id="password" name="password">
                 </div>
                 <button type="submit" class="btn btn-primary">Submit</button>
             </form>
