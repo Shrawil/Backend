@@ -11,27 +11,30 @@
         <div class="card-header">
             <ul class="nav nav-tabs card-header-tabs">
                 <li class="nav-item">
-                    <a class="nav-link"  href="{{ url_for('home') }}">Home</a>
+                    <a class="nav-link" href="{{ url_for('home') }}">Home</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('help') }}">Help</a>
                 </li>
                 {% if loggedIn %}
                 <li class="nav-item">
-                    <a class="nav-link active aria-current="true"" href="{{ url_for('about') }}">Me</a>
+                    <a class="nav-link active" href="{{ url_for('about') }}">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
                 </li>
                 {% else %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('login') }}">Login</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('register') }}">Register</a>
+                    <a class="nav-link active " href="{{ url_for('register') }}">Register</a>
                 </li>
                 {% endif %}
             </ul>
         </div>
         <div class="card-body">
-            <h5 class="card-title">Welcome to first flask web-application!</h5>
+            <h5 class="card-title">About page.<h5>
             <p class="card-text">Code for this website is available on my Github.</p>
             <a href="https://github.com/Shrawil/Backend/tree/main/Flask" target="_blank" class="btn btn-primary">GitHub</a>
         </div>
