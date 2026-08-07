@@ -363,7 +363,7 @@ def create_project(request):
         )
 
         sync_project_files(project)
-        
+
         return redirect(
             "editor",
             project_id=project.id
@@ -378,8 +378,6 @@ def editor(request, project_id):
     )
 
     tree = build_file_tree(project)
-
-    print("TREE:", tree)
 
     return render(
         request,

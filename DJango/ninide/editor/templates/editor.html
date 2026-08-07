@@ -301,38 +301,92 @@
 
 const editor = document.getElementById("editor");
 
-editor.addEventListener("keydown", function(e) {
+if (editor) {
+    editor.addEventListener("keydown", function(e) {
 
-    // TAB
-    if (e.key === "Tab") {
-        e.preventDefault();
+        if (e.key === "Tab") {
+            e.preventDefault();
 
-        const start = this.selectionStart;
-        const end = this.selectionEnd;
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
 
-        this.value =
-            this.value.substring(0, start) +
-            "    " +
-            this.value.substring(end);
+            this.value =
+                this.value.substring(0, start) +
+                "    " +
+                this.value.substring(end);
+        }
 
-        this.selectionStart = this.selectionEnd = start + 4;
-    }
-
-});
+    });
+}
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    document.querySelectorAll(".folder-header").forEach(folder => {
+    const expandedFolders =
+        JSON.parse(localStorage.getItem("expandedFolders") || "[]");
 
-        folder.addEventListener("click", function () {
+    document.querySelectorAll(".folder").forEach(folder => {
 
+        const path = folder.dataset.path;
+        const children = folder.querySelector(".folder-children");
+        const arrow = folder.querySelector(".folder-arrow");
+
+        // Restore previous state
+        if (expandedFolders.includes(path)) {
+            children.classList.remove("d-none");
+
+            arrow.classList.remove("bi-chevron-right");
+            arrow.classList.add("bi-chevron-down");
+        }
+
+    });
+
+    document.querySelectorAll(".folder-header").forEach(header => {
+
+        header.addEventListener("click", function () {
+
+            const folder = this.closest(".folder");
             const children = this.nextElementSibling;
             const arrow = this.querySelector(".folder-arrow");
+            const path = folder.dataset.path;
 
             children.classList.toggle("d-none");
 
-            arrow.classList.toggle("bi-chevron-right");
-            arrow.classList.toggle("bi-chevron-down");
+            const isExpanded = !children.classList.contains("d-none");
+
+            arrow.classList.toggle(
+                "bi-chevron-right",
+                !isExpanded
+            );
+
+            arrow.classList.toggle(
+                "bi-chevron-down",
+                isExpanded
+            );
+
+
+            let expanded =
+                JSON.parse(
+                    localStorage.getItem("expandedFolders") || "[]"
+                );
+
+
+            if (isExpanded) {
+
+                if (!expanded.includes(path)) {
+                    expanded.push(path);
+                }
+
+            } else {
+
+                expanded = expanded.filter(item => item !== path);
+
+            }
+
+
+            localStorage.setItem(
+                "expandedFolders",
+                JSON.stringify(expanded)
+            );
 
         });
 
