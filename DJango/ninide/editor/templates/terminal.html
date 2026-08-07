@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h3>Terminal</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="input-group">
+            <input
+                type="text"
+                name="command"
+                class="form-control"
+                placeholder="Enter command..."
+            >
+
+            <button class="btn btn-primary">
+                Run
+            </button>
+        </div>
+    </form>
+
+    {% if output %}
+        <pre class="bg-black text-light p-3 mt-3">{{ output }}</pre>
+    {% endif %}
+
+</div>
+
+{% endblock %}
