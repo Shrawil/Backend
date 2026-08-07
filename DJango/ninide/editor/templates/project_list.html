@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+    {% for project in projects %}
+    <ul>
+        <li><a href="{% url 'editor' project.id %}">Project {{project.id}} - {{project.name}}</a></li>
+    </ul>
+    {% endfor %}
+{% endblock %}

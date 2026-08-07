@@ -1,26 +1,44 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.conf import settings
 from django.core.management import call_command
 from .models import Project, File
 import subprocess
 import os
 
-def terminal(request):
+def project_list(request):
+    projects = Project.objects.all()
+    return render(
+        request,
+        "project_list.html",
+        {"projects": projects}
+    )
 
+def open_file(request, file_id):
+
+    file = get_object_or_404(
+        File,
+        id=file_id
+    )
+
+    return render(
+        request,
+        "editor.html",
+        {
+            "project": file.project,
+            "files": file.project.file_set.all(),
+            "selected_file": file,
+        }
+    )
+
+def terminal(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    project_path = settings.PROJECTS_DIR / project.name
     output = ""
 
     if request.method == "POST":
-
         command = request.POST.get("command")
-
-        project_path = settings.PROJECTS_DIR / "project1"
-
         env = os.environ.copy()
-
-        # Don't let NinIDE's Django settings leak
-        # into the user's Django project.
         env.pop("DJANGO_SETTINGS_MODULE", None)
-
         env["PYTHONPATH"] = str(project_path)
 
         result = subprocess.run(
@@ -36,7 +54,10 @@ def terminal(request):
     return render(
         request,
         "terminal.html",
-        {"output": output}
+        {
+            "output": output,
+            "project": project,
+        }
     )
 
 def create_project(request):
@@ -70,8 +91,25 @@ def create_project(request):
                     ),
                     content=file_path.read_text()
                 )
-        return redirect("editor")
+        return redirect(
+            "editor",
+            project_id=project.id
+        )
     return render(request, "new_project.html")
 
-def editor(request):
-    return render(request, "editor.html")
+def editor(request, project_id):
+    project = get_object_or_404(
+        Project,
+        id=project_id
+    )
+
+    files = project.file_set.all()
+
+    return render(
+        request,
+        "editor.html",
+        {
+            "project": project,
+            "files": files,
+        }
+    )
