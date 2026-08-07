@@ -5,7 +5,72 @@ from .models import Project, File
 import subprocess
 import os
 
+def sync_project_files(project):
+
+    project_path = settings.PROJECTS_DIR / project.name
+
+    for file_path in project_path.rglob("*"):
+
+        if not file_path.is_file():
+            continue
+
+        relative_path = str(
+            file_path.relative_to(project_path)
+        )
+
+        try:
+            content = file_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            # Ignore binary files
+            continue
+
+        File.objects.update_or_create(
+            project=project,
+            path=relative_path,
+            defaults={
+                "name": file_path.name,
+                "content": content
+            }
+        )
+
+def save_file(request, file_id):
+
+    file = get_object_or_404(
+        File,
+        id=file_id
+    )
+
+    if request.method == "POST":
+
+        content = request.POST.get("content", "")
+
+        # Update database copy
+        file.content = content
+        file.save()
+
+        # Update actual file
+        file_path = (
+            settings.PROJECTS_DIR
+            / file.project.name
+            / file.path
+        )
+
+        file_path.write_text(
+            content,
+            encoding="utf-8"
+        )
+
+    return redirect(
+        "open_file",
+        file_id=file.id
+    )
+
 def project_list(request):
+    projects = Project.objects.all()
+    for project in projects:
+        project_path = settings.PROJECTS_DIR / project.name
+        if not project_path.exists():
+            project.delete()
     projects = Project.objects.all()
     return render(
         request,
@@ -14,7 +79,6 @@ def project_list(request):
     )
 
 def open_file(request, file_id):
-
     file = get_object_or_404(
         File,
         id=file_id
@@ -48,6 +112,8 @@ def terminal(request, project_id):
             text=True,
             env=env
         )
+
+        sync_project_files(project)
 
         output = result.stdout + result.stderr
 

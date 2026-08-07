@@ -7,6 +7,11 @@ urlpatterns = [
         name='project_list'
     ),
     path(
+        'file/<int:file_id>/save/',
+        views.save_file,
+        name='save_file'
+    ),
+    path(
         'project/<int:project_id>/',
         views.editor,
         name='editor'
