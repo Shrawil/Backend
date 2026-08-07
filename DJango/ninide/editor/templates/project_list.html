@@ -1,8 +1,19 @@
 {% extends "base.html" %}
 {% block content %}
+    {% if projects %}
     {% for project in projects %}
-    <ul>
-        <li><a href="{% url 'editor' project.id %}">Project {{project.id}} - {{project.name}}</a></li>
-    </ul>
+    <ol>
+        <li><a href="{% url 'editor' project.id %}" class="link-light link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"> {{project.name}}</a></li>
+    </ol>
     {% endfor %}
+    {% else %}
+    <div style="text-align:center;">
+        <form method="POST" action="{% url 'new_project' %}">
+            <h3>No Project found. Create one!</h3><br>
+            {% csrf_token %}
+            <input placeholder="Enter project name" name="projectname">
+            <button type="submit">Create</button>
+        </form>
+    </div>
+    {% endif %}
 {% endblock %}

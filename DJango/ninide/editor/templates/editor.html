@@ -1,93 +1,343 @@
 {% extends "base.html" %}
 
 {% block title %}
-    {{ project.name }} | NinIDE
+{{ project.name }} | NinIDE
 {% endblock %}
 
 {% block content %}
 
-<div class="container-fluid">
+<div class="row">
 
-    <div class="row">
+    <!-- FILE TREE -->
+    <div class="col-3 border-end vh-100 overflow-auto">
 
-        <!-- FILE TREE -->
-        <div class="col-3 border-end vh-100 overflow-auto">
+        <h5 class="mt-3">
+            {{ project.name }}
+        </h5>
 
-            <h5 class="mt-3">
-                {{ project.name }}
-            </h5>
+        <div class="d-flex gap-2 mb-2">
 
             <a
                 href="{% url 'terminal' project.id %}"
-                class="btn btn-dark"
+                class="btn btn-dark btn-sm"
             >
                 <i class="bi bi-terminal"></i>
                 Terminal
             </a>
 
-            <hr>
-
-            {% for file in files %}
-
-            <a
-                href="{% url 'open_file' file.id %}"
-                class="btn btn-sm btn-outline-secondary w-100 text-start mb-1"
+            <button
+                class="btn btn-outline-secondary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#createFileModal"
             >
-                <i class="bi bi-file-earmark-code"></i>
-                {{ file.path }}
-            </a>
+                <i class="bi bi-file-plus"></i>
+            </button>
 
-            {% empty %}
+            <button
+                class="btn btn-outline-secondary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#createFolderModal"
+            >
+                <i class="bi bi-folder-plus"></i>
+            </button>
+        </div>
+        <hr>
 
+        <!-- TREE -->
+
+        <div class="file-tree">
+
+            {% if tree %}
+                {% include "editor/tree.html" with tree=tree %}
+            {% else %}
                 <p class="text-muted">
                     No files.
                 </p>
-
-            {% endfor %}
-        </div>
-        
-        <!-- EDITOR -->
-        <div class="col-9">
-
-            <div class="d-flex justify-content-between align-items-center mt-3">
-
-                <h5>
-                    {% if selected_file %}
-                        {{ selected_file.path }}
-                    {% else %}
-                        Select a file
-                    {% endif %}
-                </h5>
-
-            </div>
-
-            {% if selected_file %}
-
-                <form method="POST" action="{% url 'save_file' selected_file.id %}">
-
-                    {% csrf_token %}
-
-                    <textarea
-                        id="editor"
-                        name="content"
-                        class="form-control mt-3"
-                        style="
-                            height: 70vh;
-                            font-family: monospace;
-                            resize: none;
-                        "
-                    >{{ selected_file.content }}</textarea>
-
-                    <button class="btn btn-success mt-2">
-                        Save
-                    </button>
-
-                </form>
-
             {% endif %}
 
         </div>
+
+    </div>
+
+
+    <!-- EDITOR -->
+
+    <div class="col-9">
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+            <h5>
+                {% if selected_file %}
+                    {{ selected_file.path }}
+                {% else %}
+                    Select a file
+                {% endif %}
+            </h5>
+
+        </div>
+
+
+        {% if selected_file %}
+            <form
+                method="POST"
+                action="{% url 'save_file' selected_file.id %}"
+            >
+                {% csrf_token %}
+
+                <textarea
+                    id="editor"
+                    name="content"
+                    class="form-control mt-3"
+                    style="
+                        height: 70vh;
+                        font-family: monospace;
+                        resize: none;
+                    "
+                >{{ selected_file.content }}</textarea>
+
+                <button class="btn btn-success mt-2">
+                    Save
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</div>
+<div
+    class="modal fade"
+    id="createFileModal"
+    tabindex="-1"
+>
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Create File
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+            <form
+                method="POST"
+                action="{% url 'create_file' project.id %}"
+            >
+
+                {% csrf_token %}
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            File name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            class="form-control"
+                            placeholder="e.g. urls.py"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Folder
+                        </label>
+
+                        <input
+                            type="text"
+                            name="path"
+                            class="form-control"
+                            placeholder="e.g. myapp"
+                        >
+
+                        <div class="form-text">
+                            Leave empty to create it in the project root.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Create File
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</div>
+<div
+    class="modal fade"
+    id="createFolderModal"
+    tabindex="-1"
+>
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    Create Folder
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+            <form
+                method="POST"
+                action="{% url 'create_folder' project.id %}"
+            >
+
+                {% csrf_token %}
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Folder name
+                        </label>
+
+                        <input
+                            type="text"
+                            name="name"
+                            class="form-control"
+                            placeholder="e.g. templates"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Parent folder
+                        </label>
+
+                        <input
+                            type="text"
+                            name="path"
+                            class="form-control"
+                            placeholder="e.g. myapp"
+                        >
+
+                        <div class="form-text">
+                            Leave empty to create it in the project root.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Create Folder
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
 </div>
 
+<!-- FOLDER JAVASCRIPT -->
+
+<script>
+
+const editor = document.getElementById("editor");
+
+editor.addEventListener("keydown", function(e) {
+
+    // TAB
+    if (e.key === "Tab") {
+        e.preventDefault();
+
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+
+        this.value =
+            this.value.substring(0, start) +
+            "    " +
+            this.value.substring(end);
+
+        this.selectionStart = this.selectionEnd = start + 4;
+    }
+
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".folder-header").forEach(folder => {
+
+        folder.addEventListener("click", function () {
+
+            const children = this.nextElementSibling;
+            const arrow = this.querySelector(".folder-arrow");
+
+            children.classList.toggle("d-none");
+
+            arrow.classList.toggle("bi-chevron-right");
+            arrow.classList.toggle("bi-chevron-down");
+
+        });
+
+    });
+
+});
+</script>
 {% endblock %}

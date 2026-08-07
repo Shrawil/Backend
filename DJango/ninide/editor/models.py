@@ -12,4 +12,5 @@ class File(models.Model):
     )
     name = models.CharField(max_length=255)
     path = models.CharField(max_length=255)
-    content = models.TextField()
+    content = models.TextField(blank=True)
+    is_directory = models.BooleanField(default=False)
