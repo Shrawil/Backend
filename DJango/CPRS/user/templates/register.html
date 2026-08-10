@@ -1,0 +1,8 @@
+<h1>Registeration Page</h1>
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="Create a username"><br>
+    <input type="password" name="password" placeholder="Create a password"><br>
+    <input type="confirm_password" name="password" placeholder="Confirm password"><br>
+    <button type="submit">Register</button>
+</form>
