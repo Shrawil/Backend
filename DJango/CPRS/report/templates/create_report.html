@@ -1,1 +1,7 @@
-{% extends "base.html" %}
+<h1>Create report</h1>
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="subject"><br>
+    <input type="text" name="description"><br>
+    <button type="submit">Create Report</button>
+</form>

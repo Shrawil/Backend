@@ -7,12 +7,6 @@ def home(request):
         "home.html"
     )
 
-def report(request):
-    return render(
-        request,
-        "reports.html"
-    )
-
 def create_report(request):
     return render(
         request, 

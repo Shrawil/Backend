@@ -1,1 +1,15 @@
-{% extends "base.html" %}
+<h1>Home page!</h1>
+<a href="{% url "login" %}">Login</a><br>
+<a href="{% url "register" %}">Register<a><br>
+
+<h3>Current reports</h3>
+{% if reports %}
+<ul>
+    {% for report in reports %}
+        <h4><li>{{report}}</li></h4>
+    {% endfor %}
+</ul>
+{% else %}
+<h4>No reports yet.</h4>
+{% endif %}
+<a href="{% url "create_report" %}">Create Report</a>
