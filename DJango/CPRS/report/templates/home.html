@@ -1,6 +1,10 @@
+{% if username %}
+<h1>Hello {{username}}!</h1>
+{% else %}
 <h1>Home page!</h1>
 <a href="{% url "login" %}">Login</a><br>
 <a href="{% url "register" %}">Register<a><br>
+{% endif %}
 
 <h3>Current reports</h3>
 {% if reports %}

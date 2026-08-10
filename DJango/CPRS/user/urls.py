@@ -3,12 +3,12 @@ from . import views
 
 urlpatterns = [
     path(
-        '/login',
+        'login/',
         views.login_view,
         name='login'
     ),
     path(
-        '/register',
+        'register/',
         views.register_view,
         name='register'
     ),
