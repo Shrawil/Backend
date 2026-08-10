@@ -7,7 +7,7 @@ def login_view(request):
         "login.html"
     )
 
-def register(request):
+def register_view(request):
     return render(
         request,
         "register.html"
