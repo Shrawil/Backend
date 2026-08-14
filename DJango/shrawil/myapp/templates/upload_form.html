@@ -1,0 +1,7 @@
+<h1>This is Upload Form!</h1>
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input name="name" placeholder="Enter file name" type="text"><br><br>
+    <input name="file" type="file" placeholder="Upload your file here"><br><br>
+    <button type="submit">Submit</button>
+</form>

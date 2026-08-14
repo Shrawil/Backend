@@ -1,0 +1,7 @@
+{% for user in users %}
+<p>{{user}}</p>
+<a href="{% url "delete_item" user.id %}">Delete User</a>
+<a href="{% url "edit" user.id %}">Edit User</a>
+{% endfor %}
+<br>
+<a href="{% url "delete" %}">Delete all entries</a>

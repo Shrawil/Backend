@@ -1,0 +1,9 @@
+<h1>Registration</h1>
+<a href="{% url "index" %}">Back to index</a>
+<form method="POST">
+    {% csrf_token %}
+    <input placeholder="Enter your name" name="name"><br>
+    <input placeholder="Enter your age" name="age"><br>
+    <input placeholder="Enter your address" name="ad"><br>
+    <button type="submit">Register</button>
+</form>
