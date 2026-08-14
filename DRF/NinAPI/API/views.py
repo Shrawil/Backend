@@ -1,10 +1,20 @@
 from .serializers import BookSerializer
 from .models import Book
-# from rest_framework.response import Response
+from rest_framework.response import Response
 # from rest_framework.decorators import api_view
 # from django.shortcuts import get_object_or_404
 # from rest_framework.views import APIView
 #from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+# from rest_framework.viewsets import ViewSet
+
+# Working with ViewSet and Router
+'''
+class TestViewSet(ViewSet):
+    def list(self, request):
+        return Response({"message":"This is list endpoint!"})
+
+    def create(self, request):
+        return Response({"message":"This is create endpoint!"})'''
 
 
 # Working with generics
