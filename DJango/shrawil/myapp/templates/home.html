@@ -1,32 +1,40 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>This is home page.</h1>
-<form method="GET">
-    <div class="mb-3">
-    <input style="width:25vw;" class="form-control" name="q" placeholder="Search" value="{{query}}"><br>
-    <button type="submit" class="btn btn-outline-primary">Search</button>
-    <button type="submit" class="btn btn-outline-primary"><a href="{% url 'home' %}">Clear</a></button>
-    <button class="btn btn-outline-primary"><a href="{% url "upload_form" %}">+ Upload</a></button><br>
+<h1 class="mb-4">This is home page.</h1>
+
+<!-- Search & Actions Bar -->
+<form method="GET" class="row g-2 align-items-center mb-4">
+    <div class="col-auto">
+        <input type="text" name="q" class="form-control" placeholder="Search..." value="{{ query }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a href="{% url 'home' %}" class="btn btn-light">Clear</a>
+        <a href="{% url 'upload_form' %}" class="btn btn-success">+ Upload</a>
     </div>
 </form>
-<br>
-{% for item in images %}
-<div class="card" style="width: 30rem;">
-    {% if item.file %}
-            <img src="{{item.file.url}}" class="card-img-top" alt="{{item.name}}">
-    {% endif %}
-    <div class="card-body">
-        <h5 class="card-title">{{item.name}}</h5>
-        <button  class="btn btn-outline-primary"><a href="{% url "delete" item.id %}">Delete</a></button>
+
+<!-- Gallery Cards -->
+<div class="row">
+    {% for item in images %}
+    <div class="col-12 col-md-4 mb-4">
+        <div class="card h-100">
+            {% if item.file %}
+                <img src="{{ item.file.url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body d-flex flex-column justify-content-between">
+                <h5 class="card-title">{{ item.name }}</h5>
+                <div>
+                    <a href="{% url 'delete' item.id %}" class="btn btn-outline-danger">Delete</a>
+                </div>
+            </div>
+        </div>
     </div>
+    {% empty %}
+    <div class="col-12">
+        <p>No images found.</p>
+    </div>
+    {% endfor %}
 </div>
-<br>
-{% endfor %}
-
-    <!--
-        <img style="width:15vw; height:25vh"src={{item.file.url}} alt="{{item.name}}"><br>
-        <button><a href="">Delete</a></button>
-    -->
-
 {% endblock %}
