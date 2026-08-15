@@ -1,7 +1,15 @@
-<h1>This is Upload Form!</h1>
+{% extends "base.html" %}
+
+{% block content %}
+<h1>This is Upload Form!</h1><br>
 <form method="POST" enctype="multipart/form-data">
     {% csrf_token %}
-    <input name="name" placeholder="Enter file name" type="text"><br><br>
-    <input name="file" type="file" placeholder="Upload your file here"><br><br>
-    <button type="submit">Submit</button>
+    <div class="mb-3"> 
+    <input style="width:40vw" name="name" class="form-control" placeholder="Enter file name" type="text"><br><br>
+    <div class="mb-3">
+    <input style="width:40vw" name="file" type="file" placeholder="Upload your file here" required class="form-control"><br><br>
+    <button type="submit" class="btn btn-outline-primary">Submit</button>
 </form>
+<br><br> 
+<button class="btn btn-outline-primary"><a href="{% url 'home' %}" >Home</a></button>
+{% endblock content %}

@@ -1,18 +1,25 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .models import Image
 
 # Create your views here.
 def home(request):
-    return render(
-        request,
-        "home.html"
-    )
-
-def upload(request):
+    query = request.GET.get("q", "")
+    if query:
+        images = Image.objects.filter(
+            name__icontains=query
+        )
+        return render(
+            request,
+            "home.html",
+            { 
+                "images":images,
+                "query":query
+            }
+        )
     images = Image.objects.all()
     return render(
         request,
-        "upload.html",
+        "home.html",
         { "images":images }
     )
 
@@ -25,7 +32,13 @@ def upload_form(request):
             name=name,
             file=file
         )
+        return redirect("home")
     return render(
         request,
         "upload_form.html"
     )
+
+def delete(request, id):
+    item = Image.objects.get(id=id)
+    item.delete()
+    return redirect("home")

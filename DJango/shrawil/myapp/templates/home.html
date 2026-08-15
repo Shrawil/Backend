@@ -1,2 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
 <h1>This is home page.</h1>
-<button><a href="{% url "upload" %}">Upload</a></button>
+<form method="GET">
+    <div class="mb-3">
+    <input style="width:25vw;" class="form-control" name="q" placeholder="Search" value="{{query}}"><br>
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <button type="submit" class="btn btn-outline-primary"><a href="{% url 'home' %}">Clear</a></button>
+    <button class="btn btn-outline-primary"><a href="{% url "upload_form" %}">+ Upload</a></button><br>
+    </div>
+</form>
+<br>
+{% for item in images %}
+<div class="card" style="width: 30rem;">
+    {% if item.file %}
+            <img src="{{item.file.url}}" class="card-img-top" alt="{{item.name}}">
+    {% endif %}
+    <div class="card-body">
+        <h5 class="card-title">{{item.name}}</h5>
+        <button  class="btn btn-outline-primary"><a href="{% url "delete" item.id %}">Delete</a></button>
+    </div>
+</div>
+<br>
+{% endfor %}
+
+    <!--
+        <img style="width:15vw; height:25vh"src={{item.file.url}} alt="{{item.name}}"><br>
+        <button><a href="">Delete</a></button>
+    -->
+
+{% endblock %}
