@@ -122,3 +122,7 @@ STATIC_URL = 'static/'
 import os
 MEDIA_ROOT = '/profile_pics/'
 MEDIA_URL = os.path.join(BASE_DIR, 'profile_pics/')
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"

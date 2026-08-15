@@ -4,7 +4,22 @@ from django.contrib.auth.decorators import login_required
 from .models import User
 from .forms import UserForm
 
-# Create your views here.
+@login_required
+def user_info(request):
+    return render(
+        request,
+        "user_info.html",
+        {"user":request.user}
+    )
+
+@login_required
+def edit_user(request):
+    return render(
+        request,
+        "edit_user.html",
+        {"user":request.user}
+    )
+
 def home(request):
     return render(
         request,
@@ -21,7 +36,8 @@ def login_view(request):
             password=password
         )
         if user is not None:    
-            login(request, user)   
+            login(request, user)  
+            return redirect("home") 
     return render(
         request, 
         "login.html"
@@ -40,3 +56,8 @@ def register_view(request):
         "register.html",
         {"form":form}
     )
+
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect("home")

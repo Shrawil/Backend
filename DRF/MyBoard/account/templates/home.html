@@ -8,10 +8,17 @@
     <div class="p-5 bg-white rounded-3 shadow-sm border">
       <h1 class="display-5 fw-bold mb-3">This is home page!</h1>
       <p class="lead text-secondary mb-4">Welcome to the application. Please log in or create an account to get started.</p>
+      {% if not request.user.is_authenticated %}
       <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
         <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4 gap-3">Login</a>
         <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg px-4">Register</a>
       </div>
+      {% else %}
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <a href="{% url 'user_info' %}" class="btn btn-primary btn-lg px-4 gap-3">Your Info</a>
+        <a href="{% url 'edit_user' %}" class="btn btn-outline-secondary btn-lg px-4">Edit Info</a>
+      </div>
+      {% endif %}
     </div>
   </div>
 </div>
