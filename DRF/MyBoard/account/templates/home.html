@@ -3,7 +3,16 @@
 {% block title %}Home{% endblock title %}
 
 {% block content %}
-<h1>This is home page!</h1>
-<a href="{% url "login" %}">Login</a>
-<a href="{% url "register" %}">Register</a>
+<div class="row justify-content-center text-center my-5">
+  <div class="col-md-8">
+    <div class="p-5 bg-white rounded-3 shadow-sm border">
+      <h1 class="display-5 fw-bold mb-3">This is home page!</h1>
+      <p class="lead text-secondary mb-4">Welcome to the application. Please log in or create an account to get started.</p>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4 gap-3">Login</a>
+        <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg px-4">Register</a>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock content %}

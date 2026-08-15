@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from .models import User
+from .forms import UserForm
 
 # Create your views here.
 def home(request):
@@ -27,7 +28,15 @@ def login_view(request):
     )
 
 def register_view(request):
+    if request.method == "POST":
+        form = UserForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("home")
+    form = UserForm()
     return render(
         request,
-        "register.html"
+        "register.html",
+        {"form":form}
     )
