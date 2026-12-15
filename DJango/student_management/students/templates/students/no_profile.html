@@ -1,0 +1,8 @@
+{% extends "students/base.html" %}
+{% block title %}No student profile{% endblock %}
+
+{% block content %}
+  <h2>No student profile found</h2>
+  <p>You are logged in as <b>{{ user.username }}</b>, but this account has no student details.</p>
+  <p>If you are a teacher, please use the <a href="/admin/">admin panel</a>.</p>
+{% endblock %}

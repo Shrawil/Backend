@@ -1,0 +1,86 @@
+{% extends "students/base.html" %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+  <p>Welcome, <b>{{ student.full_name }}</b>!</p>
+
+  <h2>My Info</h2>
+  <table>
+    <tr><th>Name</th><td>{{ student.full_name }}</td></tr>
+    <tr><th>Roll Number</th><td>{{ student.roll_number }}</td></tr>
+    <tr><th>Department</th><td>{{ student.department }}</td></tr>
+    <tr><th>Semester</th><td>{{ student.semester }}</td></tr>
+    <tr><th>Year</th><td>{{ student.year }}</td></tr>
+  </table>
+
+  <h2>Syllabus (Semester {{ student.semester }})</h2>
+  {% for s in subjects %}
+    <h3>{{ s.code }} - {{ s.name }}</h3>
+    <p>{{ s.syllabus|linebreaksbr }}</p>
+  {% empty %}
+    <p>No syllabus added yet.</p>
+  {% endfor %}
+
+  <h2>Result</h2>
+  {% if results %}
+    <table>
+      <tr><th>Subject</th><th>Semester</th><th>Marks (out of 100)</th><th>Status</th></tr>
+      {% for r in results %}
+        <tr>
+          <td>{{ r.subject }}</td>
+          <td>{{ r.subject.semester }}</td>
+          <td>{{ r.marks }}</td>
+          <td>{% if r.passed %}<span class="pass">Pass</span>{% else %}<span class="fail">Fail</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No results yet.</p>
+  {% endif %}
+
+  <h2>Teachers in {{ student.department }}</h2>
+  {% if teachers %}
+    <table>
+      <tr><th>Name</th><th>Subject</th><th>Email</th></tr>
+      {% for t in teachers %}
+        <tr><td>{{ t.name }}</td><td>{{ t.subject }}</td><td>{{ t.email }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No teachers added yet.</p>
+  {% endif %}
+
+  <h2>Student Report (by teachers)</h2>
+  {% if reports %}
+    <table>
+      <tr><th>Date</th><th>Teacher</th><th>Remark</th></tr>
+      {% for r in reports %}
+        <tr>
+          <td>{{ r.created_at|date:"d M Y" }}</td>
+          <td>{{ r.teacher|default:"-" }}</td>
+          <td>{{ r.remark|linebreaksbr }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No reports yet.</p>
+  {% endif %}
+
+  <h2>Attendance</h2>
+  {% if attendance %}
+    <table>
+      <tr><th>Subject</th><th>Classes Held</th><th>Classes Attended</th><th>Percentage</th></tr>
+      {% for a in attendance %}
+        <tr>
+          <td>{{ a.subject }}</td>
+          <td>{{ a.classes_held }}</td>
+          <td>{{ a.classes_attended }}</td>
+          <td {% if a.percentage < 75 %}class="low"{% endif %}>{{ a.percentage }}%</td>
+        </tr>
+      {% endfor %}
+    </table>
+    <p>Overall attendance: <b>{{ overall_attendance }}%</b> (below 75% is shown in red)</p>
+  {% else %}
+    <p>No attendance recorded yet.</p>
+  {% endif %}
+{% endblock %}
