@@ -1,0 +1,38 @@
+{% extends "library/base.html" %}
+
+{% block content %}
+  <form method="get" class="filters">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by title or author">
+
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if c.id|stringformat:"s" == category %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="sort">
+      {% for key, label in sort_options %}
+        <option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit">Apply</button>
+    <a href="{% url 'home' %}" style="align-self:center">Reset</a>
+  </form>
+
+  <p class="muted">{{ books|length }} book{{ books|length|pluralize }} found</p>
+
+  <div class="grid">
+    {% for b in books %}
+      <a class="card" href="{% url 'book_detail' b.id %}">
+        <span class="tag">{{ b.category }}</span>
+        <h3>{{ b.title }}</h3>
+        <div class="muted">by {{ b.author }}</div>
+        <div class="price">{% if b.price == 0 %}Free{% else %}₹{{ b.price|floatformat:"-2" }}{% endif %}</div>
+      </a>
+    {% empty %}
+      <p>No books found.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

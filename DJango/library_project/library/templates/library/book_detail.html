@@ -1,0 +1,17 @@
+{% extends "library/base.html" %}
+{% block title %}{{ book.title }} - Library Archive{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'home' %}">&larr; Back to all books</a></p>
+
+  <h2>{{ book.title }}</h2>
+  <p class="muted">
+    by {{ book.author }} &middot; <span class="tag">{{ book.category }}</span> &middot;
+    <span class="price">{% if book.price == 0 %}Free{% else %}₹{{ book.price|floatformat:"-2" }}{% endif %}</span>
+  </p>
+
+  {% if book.description %}<p>{{ book.description|linebreaksbr }}</p>{% endif %}
+
+  <p><a href="{{ book.pdf.url }}" target="_blank">Open PDF in a new tab</a></p>
+  <iframe src="{{ book.pdf.url }}" title="{{ book.title }}"></iframe>
+{% endblock %}
