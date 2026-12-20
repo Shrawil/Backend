@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Write Python, one small step at a time</h1>
+<div class="panel"><b>{{ n }} of {{ total }} exercises done</b>
+<div class="bar" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{ pct }}%"></i></div></div>
+<div class="lessons">
+{% for r in rows %}<a href="{% url 'lesson' r.lesson.slug %}">
+<span><b>{{ r.lesson.title }}</b><small>{{ r.lesson.blurb }}</small></span>
+<span class="tag {% if r.complete %}full{% endif %}">{% if r.complete %}Complete{% else %}{{ r.done }}/{{ r.total }}{% endif %}</span></a>{% endfor %}
+</div>
+{% endblock %}

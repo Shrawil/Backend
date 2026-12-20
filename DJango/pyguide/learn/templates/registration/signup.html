@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Create your account</h1>
+<form method="post" class="panel auth">{% csrf_token %}{{ form.as_p }}
+<button class="btn main" type="submit">Sign up</button></form>
+<p>Already have one? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

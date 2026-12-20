@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Resources{% endblock %}
+{% block content %}
+<h1>Free courses and certificates</h1>
+<p>Collected and completed by Ninjazz. Courses marked "Completed" were finished.</p>
+{% for cat, items in cats.items %}
+<h2>{{ cat }}</h2>
+<ul class="res">{% for r in items %}
+<li><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a> <small>{{ r.get_kind_display }}{% if r.done_by_me %}, Completed{% endif %}{% if r.notes %}. {{ r.notes }}{% endif %}</small></li>
+{% endfor %}</ul>
+{% empty %}<div class="panel">Nothing here yet. Add resources at <code>/admin/</code>.</div>
+{% endfor %}
+{% endblock %}

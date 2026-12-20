@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<style>
+.step[hidden]{display:none}
+.stepnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 8px}
+.stepnav .where{font-weight:600;text-align:center;flex:1}
+.btn:disabled{opacity:.35;cursor:default}
+</style>
+<p><a href="{% url 'home' %}">All lessons</a></p>
+<h1>{{ lesson.title }}</h1>
+<div class="bar" aria-hidden="true"><i id="stepbar" style="width:0"></i></div>
+
+{% for t in topics %}
+<section class="step" data-title="{{ t.title }}">{{ t.html|safe }}</section>
+{% endfor %}
+
+<section class="step" data-title="Practice">
+<h2>Practice</h2>
+{% for e in exercises %}
+<section class="panel ex {% if e.done %}done{% endif %}" data-id="{{ e.id }}">
+<b>{{ e.title }}</b> <span class="badge">Done</span>
+<p>{{ e.prompt|safe }}</p>
+<textarea spellcheck="false" aria-label="Code for {{ e.title }}">{{ e.starter }}</textarea>
+<button class="btn run" type="button">Run</button><button class="btn main check" type="button">Check answer</button>
+<div class="out" aria-live="polite"></div>
+</section>
+{% endfor %}
+{% if next %}<a class="btn main" href="{% url 'lesson' next.slug %}">Next lesson: {{ next.title }}</a>{% else %}<a class="btn main" href="{% url 'home' %}">Back to all lessons</a>{% endif %}
+</section>
+
+<div class="stepnav">
+<button class="btn" id="prev" type="button">Previous</button>
+<span class="where" id="where" aria-live="polite"></span>
+<button class="btn main" id="next" type="button">Next</button>
+</div>
+
+{{ cases|json_script:"cases" }}
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+// ---- Step-by-step navigation ----
+const steps = [...document.querySelectorAll('.step')];
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+const where = document.getElementById('where'), stepbar = document.getElementById('stepbar');
+let current = 0;
+function show(n) {
+  current = Math.max(0, Math.min(steps.length - 1, n));
+  steps.forEach((s, k) => { s.hidden = k !== current; });
+  where.textContent = (current + 1) + ' of ' + steps.length + ': ' + steps[current].dataset.title;
+  stepbar.style.width = Math.round(100 * (current + 1) / steps.length) + '%';
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === steps.length - 1;
+  history.replaceState(null, '', '#' + (current + 1));
+  window.scrollTo({top: 0});
+}
+prevBtn.onclick = () => show(current - 1);
+nextBtn.onclick = () => show(current + 1);
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+
+// ---- Running and checking code ----
+const CASES = JSON.parse(document.getElementById('cases').textContent);
+const CSRF = "{{ csrf_token }}", PROGRESS_URL = "{% url 'progress' %}";
+const HELPER = `
+import io, contextlib, builtins, json, traceback
+from js import prompt
+def run_case(code, inputs, extra):
+    inputs = json.loads(inputs)
+    if inputs is None:
+        builtins.input = lambda p="": prompt(p) or ""
+    else:
+        it = iter(inputs)
+        builtins.input = lambda p="": next(it)
+    buf = io.StringIO(); err = ""
+    try:
+        with contextlib.redirect_stdout(buf):
+            exec(code + "\\n" + extra, {})
+    except StopIteration:
+        err = "Your code asked for more input than expected."
+    except Exception:
+        err = traceback.format_exc().strip().splitlines()[-1]
+    return json.dumps({"out": buf.getvalue(), "err": err})
+`;
+const ready = loadPyodide().then(py => { py.runPython(HELPER); return py; });
+async function runPy(code, inp, extra) {
+  const py = await ready;
+  return JSON.parse(py.globals.get('run_case')(code, JSON.stringify(inp), extra));
+}
+document.querySelectorAll('.ex').forEach(box => {
+  const id = box.dataset.id, ta = box.querySelector('textarea'), out = box.querySelector('.out');
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); }
+  });
+  box.querySelector('.run').onclick = async () => {
+    out.className = 'out'; out.textContent = 'Running (the first run loads Python)...';
+    const r = await runPy(ta.value, null, '');
+    out.textContent = r.err || r.out || '(your code printed nothing)';
+    if (r.err) out.classList.add('bad');
+  };
+  box.querySelector('.check').onclick = async () => {
+    out.className = 'out'; out.textContent = 'Checking...';
+    for (const c of CASES[id]) {
+      const r = await runPy(ta.value, c.inp, c.add);
+      if (r.err || r.out.trim() !== c.out) {
+        out.classList.add('bad');
+        out.textContent = (c.inp.length ? 'Input: ' + c.inp.join(', ') + '\n' : '') + 'Expected:\n' + c.out + '\nGot:\n' + (r.err || r.out.trim() || '(nothing printed)');
+        return;
+      }
+    }
+    out.classList.add('good');
+    out.textContent = 'All ' + CASES[id].length + ' checks passed.';
+    box.classList.add('done');
+    fetch(PROGRESS_URL, {method: 'POST', headers: {'X-CSRFToken': CSRF}, body: new URLSearchParams({exercise: id})});
+  };
+});
+</script>
+{% endblock %}
